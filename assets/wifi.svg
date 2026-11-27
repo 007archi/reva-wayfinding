@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="12" viewBox="0 0 16 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="wifi" clip-path="url(#clip0_0_342)">
+<path id="Vector" d="M8 11.5L10.2 8.9C9.58556 8.37855 8.80588 8.0923 8 8.0923C7.19412 8.0923 6.41444 8.37855 5.8 8.9L8 11.5Z" fill="black"/>
+<path id="Vector_2" d="M3.6 6.4C4.81976 5.33781 6.38258 4.75272 8 4.75272C9.61742 4.75272 11.1802 5.33781 12.4 6.4M1 3.6C2.9349 1.89843 5.42334 0.959899 8 0.959899C10.5767 0.959899 13.0651 1.89843 15 3.6" stroke-width="1.7" stroke-linecap="round" stroke="black"/>
+</g>
+<defs>
+<clipPath id="clip0_0_342">
+<rect width="16" height="12" fill="white"/>
+</clipPath>
+</defs>
+</svg>

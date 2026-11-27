@@ -1,0 +1,27 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="57.6" height="57.6" viewBox="0 0 57.6 57.6" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Map / Location puck">
+<circle id="Accuracy halo" cx="28.8" cy="28.8" r="28.8" fill="#007AFF" fill-opacity="0.12"/>
+<g id="Heading cone">
+<path id="Vector" d="M28.8 28.8L15.6 3.6C19.6501 1.3944 24.1883 0.238812 28.8 0.238812C33.4117 0.238812 37.9499 1.3944 42 3.6L28.8 28.8Z" fill="url(#paint0_linear_0_469)"/>
+</g>
+<g id="Ring" filter="url(#filter0_d_0_469)">
+<circle cx="28.8" cy="28.8" r="7.2" fill="white"/>
+</g>
+<circle id="Dot" cx="28.8" cy="28.8" r="4.8" fill="#007AFF"/>
+</g>
+<defs>
+<filter id="filter0_d_0_469" x="18" y="18.6" width="21.6" height="21.6" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="0.6"/>
+<feGaussianBlur stdDeviation="1.8"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.3 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_469"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_469" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_469" x1="15.6" y1="28.8" x2="15.6" y2="0.238812" gradientUnits="userSpaceOnUse">
+<stop stop-color="#007AFF" stop-opacity="0.5"/>
+<stop offset="1" stop-color="#007AFF" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

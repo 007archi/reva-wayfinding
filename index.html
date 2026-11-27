@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REVA Wayfinding · App v2 prototype</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="chrome">
+    <button class="nav" id="prev" aria-label="Previous screen">‹</button>
+    <div class="chrome-title"><span id="screen-num"></span> <span id="screen-name"></span></div>
+    <button class="nav" id="next" aria-label="Next screen">›</button>
+  </header>
+  <div class="locbar">
+    <label>Location <select id="loc">
+      <option value="sim">Simulated walk</option>
+      <option value="gps">Live GPS</option>
+      <option value="figma">Design position (no GPS)</option>
+    </select></label>
+    <span id="loc-status"></span>
+  </div>
+  <main class="phone" id="phone"></main>
+  <p class="hint">Tap through the flow, or use ← → keys.</p>
+  <script src="app.js"></script>
+</body>
+</html>

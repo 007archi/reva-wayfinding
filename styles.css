@@ -1,0 +1,151 @@
+/* Tokens from the Figma Foundations (iOS system palette) */
+:root {
+  --blue: #007aff;
+  --red: #ff3b30;
+  --green: #34c759;
+  --green-ink: #248a3d;
+  --bg: #f2f2f7;
+  --map-bg: #e8eaee;
+  --map-label: #6e6e73;
+  --label2: rgba(60, 60, 67, 0.6);
+  --fill: rgba(118, 118, 128, 0.12);
+  --sep-grabber: rgba(60, 60, 67, 0.3);
+  /* shortcut: SF Pro isn't licensed for Windows/web; falls back to system UI. Self-host Inter if closer match is needed. */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: var(--font);
+  background: #1c1c1e;
+  color: #000;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 16px 0 24px;
+  gap: 12px;
+}
+
+/* Viewer chrome (outside the phone) */
+.chrome { display: flex; align-items: center; gap: 12px; color: #fff; width: 393px; }
+.chrome-title { flex: 1; text-align: center; font-size: 14px; }
+#screen-num { opacity: .6; }
+.nav { width: 36px; height: 36px; border-radius: 18px; border: 0; background: #3a3a3c; color: #fff; font-size: 22px; cursor: pointer; }
+.nav:disabled { opacity: .3; cursor: default; }
+.hint { color: #8e8e93; font-size: 12px; }
+.locbar { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; font-size: 13px; width: 393px; text-align: center; }
+.locbar select { margin-left: 6px; font: inherit; padding: 4px 8px; border-radius: 8px; border: 0; background: #3a3a3c; color: #fff; }
+#loc-status { color: #8e8e93; font-size: 12px; min-height: 15px; }
+
+/* Phone frame = Figma frame 393 × 852 */
+.phone {
+  position: relative; width: 393px; height: 852px; overflow: hidden;
+  border-radius: 48px; background: var(--bg);
+  box-shadow: 0 0 0 10px #000, 0 20px 60px rgba(0,0,0,.5);
+}
+.screen { position: absolute; inset: 0; background: var(--bg); }
+.screen.white { background: #fff; }
+.abs { position: absolute; }
+img { display: block; }
+
+/* Text styles */
+.t11 { font-size: 11px; } .t13 { font-size: 13px; } .t15 { font-size: 15px; } .t17 { font-size: 17px; }
+.t20 { font-size: 20px; } .t22 { font-size: 22px; } .t28 { font-size: 28px; } .t34 { font-size: 34px; }
+.reg { font-weight: 400; } .med { font-weight: 500; } .semi { font-weight: 600; } .bold { font-weight: 700; }
+.sec { color: var(--label2); } .blue { color: var(--blue); } .white-t { color: #fff; }
+.nowrap { white-space: nowrap; }
+
+/* iOS status bar + home indicator */
+.statusbar { position: absolute; left: 0; top: 0; width: 393px; height: 54px; pointer-events: none; z-index: 10; }
+.statusbar .time { position: absolute; left: 51px; top: 17px; width: 54px; text-align: center; font-size: 17px; font-weight: 600; line-height: 22px; }
+.statusbar.light .time { color: #fff; }
+.statusbar .island { position: absolute; left: 133.5px; top: 11px; width: 126px; height: 37px; border-radius: 18.5px; background: #000; }
+.home { position: absolute; left: 126.5px; bottom: 8px; width: 139px; height: 5px; border-radius: 3px; background: #000; z-index: 10; }
+
+/* Layout stack */
+.stack { position: absolute; left: 16px; display: flex; flex-direction: column; gap: 12px; width: 361px; }
+.col { display: flex; flex-direction: column; align-items: flex-start; }
+.g1 { gap: 1px; } .g2 { gap: 2px; } .g10 { gap: 10px; }
+
+/* Grouped list */
+.group { background: #fff; border-radius: 12px; overflow: hidden; width: 361px; }
+.row { display: flex; gap: 12px; align-items: center; padding: 11px 16px; width: 361px; background: #fff; border: 0; text-align: left; font: inherit; color: inherit; }
+button.row, .tap { cursor: pointer; }
+.row .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.tile { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--blue); }
+.kv { display: flex; justify-content: space-between; align-items: center; height: 44px; padding: 0 16px; font-size: 17px; }
+
+/* Stop rows (route steps) */
+.stop { padding: 10px 16px; }
+.stop .tile.done { background: rgba(52, 199, 89, .15); color: var(--green-ink); }
+.stop .tile.current { background: var(--blue); color: #fff; }
+.stop .tile.todo { background: var(--fill); color: var(--label2); }
+.stop .tile span { font-size: 15px; font-weight: 600; }
+.check { width: 26px; height: 26px; border-radius: 13px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.check.done { background: var(--green); }
+.check.current { border: 2px solid var(--blue); }
+.check.todo { border: 1.5px solid #c7c7cc; }
+
+/* Controls */
+.btn { height: 50px; width: 100%; border-radius: 14px; border: 0; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.btn.filled { background: var(--blue); color: #fff; }
+.btn.plain { background: none; color: var(--blue); }
+.btn:active, .row:active, .tap:active { opacity: .7; }
+.search { display: flex; gap: 6px; align-items: center; height: 36px; padding: 0 8px; border-radius: 10px; background: var(--fill); border: 0; font: inherit; text-align: left; }
+.segmented { display: flex; height: 32px; padding: 2px; border-radius: 9px; background: var(--fill); width: 361px; }
+.segmented button { flex: 1; border: 0; background: none; border-radius: 7px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.segmented button[aria-pressed="true"] { background: #fff; font-weight: 600; box-shadow: 0 3px 8px rgba(0,0,0,.12); }
+.linkbtn { background: none; border: 0; font: inherit; color: var(--blue); font-size: 17px; cursor: pointer; padding: 0; }
+
+/* Sheets + map chrome */
+.sheet { position: absolute; left: 0; width: 393px; border-radius: 24px 24px 0 0; filter: drop-shadow(0 -2px 9px rgba(0,0,0,.1)); }
+.sheet::before { content: ""; position: absolute; left: 50%; top: 6px; transform: translateX(-50%); width: 36px; height: 5px; border-radius: 2.5px; background: var(--sep-grabber); }
+.map { position: absolute; left: 0; top: 0; width: 393px; overflow: hidden; background: var(--map-bg); }
+.campus { position: absolute; overflow: hidden; }
+.campus > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.campus > img.flip { transform: scaleX(-1); } /* Figma art is mirror-imaged vs the real site */
+.maplabel { position: absolute; transform: translateX(-50%); font-weight: 600; text-align: center; white-space: nowrap; color: var(--map-label); line-height: normal; }
+.pin { position: absolute; display: flex; align-items: center; justify-content: center; background: var(--red); border: solid #fff; filter: drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+.osm { position: absolute; padding: 3px 7px; border-radius: 6px; background: rgba(255,255,255,.85); font-size: 11px; color: rgba(60,60,67,.8); white-space: nowrap; }
+.locate { position: absolute; width: 44px; height: 44px; border-radius: 12px; background: #fff; border: 0; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 2px 5px rgba(0,0,0,.15)); cursor: pointer; }
+.pill { position: absolute; display: flex; align-items: center; gap: 8px; border-radius: 100px; white-space: nowrap; }
+.card { background: #fff; border-radius: 12px; }
+
+/* Number pad */
+.keypad { position: absolute; left: 0; top: 561px; width: 393px; height: 291px; background: #d1d3d9; }
+.key { position: absolute; width: 124px; height: 46px; border-radius: 6px; background: #fff; box-shadow: 0 1px 0 rgba(0,0,0,.3); border: 0; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; line-height: normal; }
+.key .n { font-size: 25px; margin-bottom: -2px; }
+.key .l { font-size: 10px; font-weight: 600; color: rgba(0,0,0,.8); }
+.key.bare { background: none; box-shadow: none; }
+.key:active { background: #bcbfc6; }
+
+/* Chips */
+.chip { padding: 6px 12px; border-radius: 100px; font-size: 15px; background: var(--fill); }
+.chip.on { background: rgba(0,122,255,.12); color: var(--blue); font-weight: 600; }
+
+/* AR */
+.blur { position: absolute; backdrop-filter: blur(11px); -webkit-backdrop-filter: blur(11px); background: rgba(255,255,255,.05); }
+.glass { position: absolute; width: 44px; height: 44px; border-radius: 22px; background: rgba(0,0,0,.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+/* Live camera on the AR screen */
+.camfeed { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.camnote { left: 50%; top: 116px; transform: translateX(-50%); padding: 6px 12px; border-radius: 100px; white-space: nowrap;
+  background: rgba(0,0,0,.55); color: #fff; font-size: 13px; font-weight: 500; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.flathint { left: 50%; top: 140px; transform: translateX(-50%); padding: 10px 16px; border-radius: 14px; white-space: nowrap;
+  background: rgba(0,0,0,.6); color: #fff; font-size: 15px; font-weight: 600; }
+
+/* No-photo fallback for the AR view (the public build ships without the sample photo) */
+.arfallback { left: 0; top: 0; width: 393px; height: 560px; background: linear-gradient(#a9bfd2, #cbbd9f); }
+
+/* On a real phone: no drawn frame or fake status bar; app.js scales the 393 px layout to the screen width. */
+@media (max-width: 500px) {
+  body { padding: 0; gap: 0; background: #000; }
+  .chrome, .hint, .statusbar, .home { display: none; }
+  .locbar { width: 100%; padding: 6px max(12px, env(safe-area-inset-left, 0px)); flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 2px 10px; }
+  .phone { border-radius: 0; box-shadow: none; }
+}
+
+:focus-visible { outline: 3px solid rgba(0,122,255,.5); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .screen:not(.quiet) { animation: fade .18s ease-out; }
+  @keyframes fade { from { opacity: 0; } }
+}
