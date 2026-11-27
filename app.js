@@ -95,9 +95,29 @@ const ROUTE = [
   ['Gate', 'Passed security and reception'],
   ['Campus spine', 'Landmark: C V Raman Block'],
   ['Sir M Visvesvaraya Block', 'Board lists School of Architecture'],
-  ['Ground floor', 'Floor board: Class Room 022–030'],
+  ['Third floor', 'Lift or Staircase-3 from the lobby'],
   ['Class Room 022', 'School of Architecture'],
 ];
+
+/* ---------- indoor: School of Architecture, third floor ---------- */
+
+// From the architects' DWG (2014, mm; north = +X). assets/floor3.svg is built by mapping/build_floorplan.py
+// with the same window, turned north-up, drawn at 7.2 px per metre.
+const FLOOR = { k: 0.0072, left: 38, top: 98, westY: -158000, northX: 425000 };
+const fp = ([x, y]) => ({ x: FLOOR.left + (FLOOR.westY - y) * FLOOR.k, y: FLOOR.top + (FLOOR.northX - x) * FLOOR.k });
+// Corridor centre lines measured from the plan's walls: bottom corridor y −191070, middle corridor x 394230, top corridor y −168310.
+const TO_ROOM = [[411500, -191070], [394230, -191070], [394230, -168310], [407000, -168310], [407000, -166600]];
+const INDOOR = {
+  lift: [[409600, -196400], [411500, -196400], ...TO_ROOM],   // from the lift doors, through the lobby
+  stairs: [[415800, -193200], ...TO_ROOM],                      // from the top of Staircase-3, beside the lobby
+};
+const indoorM = (r) => r.slice(1).reduce((m, p, i) => m + Math.hypot(p[0] - r[i][0], p[1] - r[i][1]), 0) / 1000;
+const ROOM_LABELS = [ // [name, x, y] at room centres (drawing mm)
+  ['Studio 5', 394500, -162800], ['Studio 6', 389200, -179700], ['Studio 7', 398600, -179700], ['Courtyard', 413800, -179700],
+  ['Studio 8', 399000, -196500], ['Toilets', 389000, -196500], ['Lift', 407100, -196300], ['Lobby', 412900, -196500],
+  ['Stair 1', 414000, -164300], ['Stair 3', 418000, -197500],
+];
+const ROOM_022 = [407300, -162800]; // "Class Room 1" on the 2014 plans
 
 /* ---------- live location: GPS ↔ campus map ---------- */
 
@@ -278,12 +298,12 @@ const SCREENS = [
     </div>
     ${sheet(372, 480)}
     <div class="stack" style="top:396px">
-      <div class="col g2 nowrap"><span class="t28 bold">Class Room 022</span><span class="t15 sec">Ground floor · School of Architecture</span></div>
+      <div class="col g2 nowrap"><span class="t28 bold">Class Room 022</span><span class="t15 sec">Third floor · School of Architecture</span></div>
       <div class="group nowrap">
         ${[['Room', 'Class Room 022'], ['Block', 'Sir M Visvesvaraya Block'], ['School', 'School of Architecture'], ['From', `${w ? w.near.name : 'Main gate'} (you are here)`]]
           .map(([k, v]) => `<div class="kv"><span>${k}</span><span class="sec">${v}</span></div>`).join('')}
       </div>
-      <p class="t13 sec nowrap">Ground floor · 4 steps · landmarks on the way</p>
+      <p class="t13 sec nowrap">Third floor · 4 steps · landmarks on the way</p>
       ${button('Start route', 'route')}
       ${button('Share this route', null, true)}
     </div>` },
@@ -348,44 +368,42 @@ const SCREENS = [
       </div>
       <p class="t13 sec">FLOORS</p>
       <div class="group">
-        ${listRow('Ground floor', 'Studios · Class Room 022–030 · Class Room 022 is on this floor', 'floor')}
-        ${listRow('2nd floor', 'Architecture Director · Faculty Room')}
-        ${listRow('Other floors', 'Not mapped yet')}
+        ${listRow('Third floor', 'Studios 5–8 · Class Room 022 is on this floor', 'floor')}
+        ${listRow('Ground floor', 'Entrance lobby · Studio 1 · Exhibition Hall · M.Arch Studio')}
+        ${listRow('First floor', 'Faculty Hall · Admin · Examination Room')}
       </div>
       <p class="t13 sec">A lift is available in the block.</p>
     </div>
     <div class="abs" style="left:16px;top:752px;width:361px">${button('Go to Class Room 022', 'floor')}</div>` },
 
-  { id: 'floor', name: 'Floor guide · indoor leg', html: () => `
+  { id: 'floor', name: 'Floor guide · indoor leg', html: (r = INDOOR[state.avoidStairs ? 'lift' : 'stairs'], pts = r.map(fp), room = fp(ROOM_022)) => `
     <div class="map" style="height:420px;background:#eef0f3">
-      <div class="campus" style="left:5px;top:108px;width:383px;height:248px" aria-hidden="true">
-        <img src="${A('floor-base.svg')}" alt="">
-        <p class="maplabel" style="left:111.62px;top:38.18px;font-size:12px;color:var(--blue)">022</p>
-        ${[['023', 151.46, 62.18], ['024', 191.29, 85.18], ['025', 231.13, 108.18], ['026', 270.97, 131.18], ['027', 58.84, 63.9],
-           ['028', 88.72, 81.15], ['029', 118.59, 98.4], ['030', 148.47, 115.65], ['Studios', 193.29, 141.53], ['Lift', 241.09, 159.93],
-           ['Ramp', 318.79, 163.8], ['Steps', 274.99, 195.85]]
-          .map(([t, x, y]) => `<p class="maplabel" style="left:${px(x)};top:${px(y)};font-size:10px">${t}</p>`).join('')}
-        <p class="maplabel" style="left:298.96px;top:172.05px;font-size:10px;color:#000">Entrance</p>
-        <img src="${A('route07.svg')}" alt="">
-        ${destPin(95.62, 5.18, 32, 2.5, 'pin07.svg')}
-      </div>
-      ${puck('puck07.svg', 295.22, 260.22, 72.965, 59.52, -74.91)}
+      <img class="abs" src="${A('floor3.svg')}" style="left:${px(FLOOR.left)};top:${px(FLOOR.top)};width:316.8px;height:288px" alt="Third floor plan of the School of Architecture">
+      <svg class="abs" viewBox="0 0 393 420" style="inset:0;width:393px;height:420px;overflow:visible" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="${pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" stroke="#fff" stroke-width="7"/>
+        <polyline points="${pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')}" stroke="#007AFF" stroke-width="4"/>
+      </svg>
+      ${ROOM_LABELS.map(([t, x, y]) => { const p = fp([x, y]); return `<p class="maplabel" style="left:${px(p.x)};top:${px(p.y - 6)};font-size:9px">${t}</p>`; }).join('')}
+      <p class="maplabel" style="left:${px(room.x)};top:${px(room.y + 2)};font-size:10px;color:var(--blue);line-height:1.1">Class Room<br>022</p>
+      ${destPin(room.x - 13, room.y - 26, 26, 2.5, 'pin07.svg')}
+      <div class="abs" style="left:${px(pts[0].x - 29.76)};top:${px(pts[0].y - 29.76)};width:59.52px;height:59.52px">
+        <img src="${A('puck07.svg')}" style="width:100%;height:100%;transform:rotate(${Math.atan2(pts[1].x - pts[0].x, pts[0].y - pts[1].y) * 180 / Math.PI}deg)" alt="You are here"></div>
       <div class="pill t13 med" style="left:16px;top:62px;padding:6px 12px;background:#fff;color:rgba(60,60,67,.8);box-shadow:0 2px 8px rgba(0,0,0,.12)">
-        Ground floor · schematic until the floor plans are added</div>
+        Third floor · School of Architecture plans (2014)</div>
     </div>
     ${sheet(392, 460)}
     <div class="stack" style="top:416px">
-      <div class="col g2 nowrap"><span class="t28 bold">Class Room 022</span><span class="t15 sec">Ground floor · School of Architecture · Step 4 of 4</span></div>
+      <div class="col g2 nowrap"><span class="t28 bold">Class Room 022</span><span class="t15 sec">Third floor · School of Architecture · Step 4 of 4</span></div>
       <div class="row card" style="padding:12px 16px">
         <span class="tile"><img src="${A('stairs.svg')}" width="20" height="20" alt=""></span>
-        <span class="text nowrap"><span class="t17">Avoid stairs</span><span class="t13 sec">Step-free: ramp and lift route</span></span>
-        <!-- shortcut: only the "on" state exists in Figma, so the toggle is display-only; add an off-state asset to make it interactive -->
-        <span style="position:relative;width:51px;height:31px;flex-shrink:0" role="switch" aria-checked="true" aria-label="Avoid stairs">
-          <img class="abs" src="${A('toggle-on.svg')}" style="inset:-9.68% -11.76% -29.03% 0;width:auto;height:auto" alt=""></span>
+        <span class="text nowrap"><span class="t17">Avoid stairs</span><span class="t13 sec">Step-free: lift route</span></span>
+        <button class="switch" data-toggle="stairs" role="switch" aria-checked="${state.avoidStairs}" aria-label="Avoid stairs">
+          ${state.avoidStairs ? `<img class="abs" src="${A('toggle-on.svg')}" style="inset:-9.68% -11.76% -29.03% 0;width:auto;height:auto" alt="">` : '<span class="knob"></span>'}</button>
       </div>
       <div class="group">
-        ${stopRow(1, 'current', 'Follow the corridor', 'From the entrance, past Class Room 023–026')}
-        ${stopRow(2, 'todo', 'Class Room 022', 'At the end, next to 023')}
+        ${stopRow(1, 'current', state.avoidStairs ? 'Lift to the third floor' : 'Staircase-3 to the third floor', 'From the entrance lobby')}
+        ${stopRow(2, 'todo', 'Follow the corridor', `Past Studios 8, 7 and 5 · about ${Math.round(indoorM(r) / 5) * 5} m`)}
+        ${stopRow(3, 'todo', 'Class Room 022', 'Beside Staircase-1')}
       </div>
       ${button('I’m at the room', 'arrived')}
     </div>` },
@@ -396,7 +414,7 @@ const SCREENS = [
       <img src="${A('check-lg.svg')}" width="42" height="42" alt=""></div>
     <div class="stack" style="top:182px;gap:10px;align-items:center;text-align:center">
       <h1 class="t28 bold" style="width:361px">You’re at Class Room 022</h1>
-      <p class="t15 sec" style="width:361px">Ground floor · Sir M Visvesvaraya Block<br>School of Architecture</p>
+      <p class="t15 sec" style="width:361px">Third floor · Sir M Visvesvaraya Block<br>School of Architecture</p>
       <div class="card nowrap" style="display:flex;padding:12px 0;width:361px">
         ${[['4', 'steps'], ['3', 'landmarks'], [`≈ ${fmtM(ROUTE_M)}`, 'on the plan']].map(([n, l]) =>
           `<div class="col" style="flex:1;align-items:center"><span class="t22 bold">${n}</span><span class="t13 sec">${l}</span></div>`).join('')}
@@ -411,14 +429,14 @@ const SCREENS = [
 
 /* ---------- search screen behaviour ---------- */
 
-const state = { screen: 0, query: '022' };
+const state = { screen: 0, query: '022', avoidStairs: true };
 const ROOM = '022';
 
 function results() {
   if (!state.query) return '';
   if (!ROOM.startsWith(state.query)) return `<p class="t15 sec" style="padding:0 16px">No rooms match “${state.query}”.</p>`;
-  return `<div class="group">${listRow('Class Room 022', 'School of Architecture · Sir M Visvesvaraya Block · Ground floor', 'place')}</div>
-    <p class="t13 sec" style="margin-top:11px;padding:0 16px;width:361px">On the ground-floor board this room is listed in the range Class Room 022–030. Search finds the single room.</p>`;
+  return `<div class="group">${listRow('Class Room 022', 'School of Architecture · Sir M Visvesvaraya Block · Third floor', 'place')}</div>
+    <p class="t13 sec" style="margin-top:11px;padding:0 16px;width:361px">On the 2014 floor plans this room is labelled Class Room 1. A lift goes to the third floor.</p>`;
 }
 
 function keypad() {
@@ -463,6 +481,7 @@ const go = (id) => show(SCREENS.findIndex((s) => s.id === id));
 phone.addEventListener('click', (e) => {
   const key = e.target.closest('[data-key]');
   if (key) return typeKey(key.dataset.key);
+  if (e.target.closest('[data-toggle="stairs"]')) { state.avoidStairs = !state.avoidStairs; return show(state.screen, true); }
   const seg = e.target.closest('.segmented button');
   if (seg) return seg.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === seg));
   const target = e.target.closest('[data-go]');

@@ -126,6 +126,11 @@ button.row, .tap { cursor: pointer; }
 .blur { position: absolute; backdrop-filter: blur(11px); -webkit-backdrop-filter: blur(11px); background: rgba(255,255,255,.05); }
 .glass { position: absolute; width: 44px; height: 44px; border-radius: 22px; background: rgba(0,0,0,.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
+/* iOS switch: "on" uses the Figma asset, "off" is drawn here */
+.switch { position: relative; width: 51px; height: 31px; flex-shrink: 0; border: 0; padding: 0; border-radius: 16px; background: #e9e9eb; cursor: pointer; }
+.switch .knob { position: absolute; left: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.16); }
+.switch:has(img) { background: none; }
+
 /* Live camera on the AR screen */
 .camfeed { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .camnote { left: 50%; top: 116px; transform: translateX(-50%); padding: 6px 12px; border-radius: 100px; white-space: nowrap;
