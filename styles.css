@@ -72,6 +72,7 @@ img { display: block; }
 button.row, .tap { cursor: pointer; }
 .row .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .tile { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--blue); }
+.group.compact .row { padding-block: 6px; } /* six floors must fit above the block screen's button */
 .kv { display: flex; justify-content: space-between; align-items: center; height: 44px; padding: 0 16px; font-size: 17px; }
 
 /* Stop rows (route steps) */
