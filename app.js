@@ -315,10 +315,10 @@ const SCREENS = [
       ? '<div id="camslot" class="abs" style="left:0;top:0;width:393px;height:560px;background:#000"></div>'
       : `<div class="abs arfallback">
       <!-- sample photo is left out of the public build (unblurred faces); without it the gradient shows -->
-      <img class="abs" src="${A('ar-feed.jpg')}" style="inset:0;width:100%;height:100%;object-fit:cover" alt="Sample photo of the campus walkway"
-        onerror="this.parentElement.replaceChildren()">
+      ${window.noArPhoto ? '' : `<img class="abs" src="${A('ar-feed.jpg')}" style="inset:0;width:100%;height:100%;object-fit:cover" alt="Sample photo of the campus walkway"
+        onerror="window.noArPhoto = true; this.parentElement.replaceChildren()">
       <div class="blur" style="left:210px;top:276px;width:48px;height:54px;border-radius:20px"></div>
-      <div class="blur" style="left:120px;top:286px;width:40px;height:46px;border-radius:16px"></div></div>
+      <div class="blur" style="left:120px;top:286px;width:40px;height:46px;border-radius:16px"></div>`}</div>
     ${CAM_NOTE[cam.state] ? `<div class="abs camnote">${CAM_NOTE[cam.state]}</div>` : ''}`}
     ${[[174, 518, 44, '-9.09% -13.64% -18.18%'], [177.76, 461, 34, '-11.76% -17.65% -23.53%'], [180.34, 418.5, 27, '-14.81% -22.22% -29.63%'],
        [182.64, 386.5, 21, '-19.05% -28.57% -38.1%'], [184.62, 363, 16, '-25% -37.5% -50%'], [186.26, 347, 12, '-33.33% -50% -66.67%']]
@@ -479,7 +479,7 @@ document.addEventListener('keydown', (e) => {
 
 // state: off | starting | live | denied | unavailable. The feed stays on the phone: nothing is recorded or sent.
 const cam = { state: 'off', stream: null };
-const CAM_NOTE = { starting: 'Starting camera…', denied: 'Camera permission denied · sample photo', unavailable: 'No camera available · sample photo' };
+const CAM_NOTE = { starting: 'Starting camera…', denied: 'Camera permission denied', unavailable: 'No camera available' };
 const camVideo = Object.assign(document.createElement('video'), { muted: true, playsInline: true, autoplay: true });
 camVideo.setAttribute('playsinline', ''); // iOS Safari needs the attribute, not just the property
 camVideo.className = 'camfeed';
