@@ -4,55 +4,186 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gate QR poster · REVA Wayfinding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@700&family=Jost:wght@400;500;700&display=swap">
 <style>
-  /* A4 poster for the main gate. Print with Ctrl+P (A4, portrait, margins: none). */
-  :root { --ink: #111318; --sub: #5b5f69; --blue: #007aff; --paper: #fff; }
+  /* A4 gate poster: one blueprint-blue ink on white, hand-drawn frame and drafting-desk doodles.
+     Print with Ctrl+P → A4, portrait, margins: none, background graphics on. */
+  :root {
+    --ink: #1f3fbf;      /* the only colour on the sheet, QR included (dark-on-light, scans fine) */
+    --paper: #ffffff;
+    --display: "Archivo Black", "Arial Black", Impact, sans-serif;
+    --hand: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+    --body: "Jost", "Futura", "Century Gothic", "Segoe UI", sans-serif;
+  }
   * { box-sizing: border-box; margin: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #e9ebef; color: var(--ink); }
-  .sheet { width: 210mm; min-height: 297mm; margin: 16px auto; background: var(--paper); padding: 22mm 18mm 16mm;
-    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 9mm; box-shadow: 0 4px 24px rgba(0,0,0,.12); }
-  .kicker { font-size: 15pt; font-weight: 600; color: var(--blue); letter-spacing: .04em; text-transform: uppercase; }
-  h1 { font-size: 44pt; line-height: 1.05; text-wrap: balance; }
-  .lead { font-size: 17pt; color: var(--sub); max-width: 150mm; line-height: 1.35; text-wrap: balance; }
-  #qr { padding: 6mm; border: 1.2mm solid var(--ink); border-radius: 6mm; }
-  #qr img, #qr canvas { width: 110mm !important; height: 110mm !important; image-rendering: pixelated; }
-  .url { font: 600 15pt ui-monospace, SFMono-Regular, Consolas, monospace; }
-  ol { text-align: left; font-size: 14pt; line-height: 1.6; color: var(--ink); padding-left: 7mm; max-width: 150mm; }
-  .foot { margin-top: auto; font-size: 10pt; color: var(--sub); }
-  .tools { display: flex; gap: 10px; justify-content: center; margin: 0 auto 24px; }
-  .tools button { font: inherit; font-size: 15px; padding: 10px 16px; border-radius: 10px; border: 0; background: var(--blue); color: #fff; cursor: pointer; }
-  .tools button.plain { background: #fff; color: var(--blue); }
-  @media print { body { background: #fff; } .sheet { margin: 0; box-shadow: none; } .tools { display: none; } @page { size: A4; margin: 0; } }
+  body { font-family: var(--body); background: #e8eaf0; color: var(--ink); }
+  .sheet { position: relative; width: 210mm; height: 297mm; margin: 16px auto; background: var(--paper); overflow: hidden;
+    box-shadow: 0 6px 30px rgba(20, 30, 80, .18); }
+  .abs { position: absolute; }
+  #art { position: absolute; inset: 0; width: 210mm; height: 297mm; pointer-events: none; }
+  h1 { left: 0; right: 0; top: 13mm; text-align: center; font: 19mm/1 var(--display); letter-spacing: -.01em; }
+  .sub { left: 0; right: 0; top: 37mm; text-align: center; font: 500 6.2mm/1 var(--body); letter-spacing: .32em; padding-left: .32em; }
+  #qr { left: 55mm; top: 64mm; width: 100mm; height: 100mm; }
+  #qr img, #qr canvas { width: 100mm !important; height: 100mm !important; image-rendering: pixelated; display: block; }
+  .hand { font: 700 9.5mm/0.95 var(--hand); }
+  .scan { left: 9mm; top: 58mm; transform: rotate(-13deg); text-align: center; }
+  .url { left: 0; right: 0; top: 180.5mm; text-align: center; font: 500 3.6mm var(--body); letter-spacing: .04em; }
+  .info { left: 16mm; top: 206mm; display: flex; flex-direction: column; gap: 1.6mm; }
+  .info .k { font: 700 6.4mm/1 var(--body); letter-spacing: .02em; }
+  .info .big { font: 700 19mm/0.95 var(--body); letter-spacing: -.01em; }
+  .info .how { font: 700 6.4mm/1.15 var(--body); }
+  .info .where { font: 400 4.6mm/1.35 var(--body); margin-top: 1.5mm; }
+  .mark { right: 15mm; top: 256mm; text-align: right; font: 7.6mm/0.92 var(--display); letter-spacing: -.005em; }
+  .tools { display: flex; gap: 10px; justify-content: center; margin: 0 auto 28px; }
+  .tools button { font: 500 15px var(--body); padding: 10px 16px; border-radius: 10px; border: 0; background: var(--ink); color: #fff; cursor: pointer; }
+  .tools button.plain { background: #fff; color: var(--ink); }
+  .tools button:focus-visible { outline: 3px solid #9fb2ff; outline-offset: 2px; }
+  @media print {
+    body { background: #fff; } .sheet { margin: 0; box-shadow: none; } .tools { display: none; }
+    @page { size: A4; margin: 0; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
 </style>
 </head>
 <body>
   <main class="sheet">
-    <p class="kicker">Main gate · REVA University</p>
-    <h1>Find your way to any room</h1>
-    <p class="lead">Scan with your phone camera for live, step-by-step directions to the School of Architecture in Sir M Visvesvaraya Block.</p>
-    <div id="qr" role="img" aria-label="QR code that opens the wayfinding app"></div>
-    <p class="url" id="url"></p>
-    <ol>
-      <li>Point your camera at the code and open the link.</li>
-      <li>Tap <b>Allow</b> when your phone asks for your location.</li>
-      <li>Type the room code from your invitation, for example <b>307</b>, and follow the blue line.</li>
-    </ol>
-    <p class="foot">Room codes: floor first (B = basement, 0 = ground, 1–4), then the room number.</p>
+    <svg id="art" viewBox="0 0 210 297" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+    <h1 class="abs">FIND YOUR WAY</h1>
+    <p class="abs sub">SCHOOL OF ARCHITECTURE</p>
+    <p class="abs hand scan">Scan<br>me!</p>
+    <div class="abs" id="qr" role="img" aria-label="QR code that opens the REVA wayfinding app"></div>
+    <p class="abs url" id="url"></p>
+    <div class="abs info">
+      <span class="k">ROOM CODES</span>
+      <span class="big">B01 → 406</span>
+      <span class="how">Floor first, then room · e.g. 307</span>
+      <span class="where">Main gate → Sir M Visvesvaraya Block<br>Live GPS directions · lift &amp; step-free routes</span>
+    </div>
+    <p class="abs mark">REVA<br>WAYFINDING</p>
   </main>
   <div class="tools">
     <button onclick="print()">Print poster</button>
     <button class="plain" id="png">Download QR as PNG</button>
   </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
-    // The visitor link: live GPS, no developer bar; src=gate shows "Opened from the Gate QR board".
+    const INK = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+
+    // ---- QR: the visitor link (live GPS, no developer bar); src=gate shows "Opened from the Gate QR board".
     const TARGET = new URL('./?src=gate#gate', location.href).href;
     document.getElementById('url').textContent = TARGET.replace(/^https?:\/\//, '').replace(/\?.*$/, '');
-    new QRCode(document.getElementById('qr'), { text: TARGET, width: 1024, height: 1024, correctLevel: QRCode.CorrectLevel.H });
+    new QRCode(document.getElementById('qr'), { text: TARGET, width: 1024, height: 1024, colorDark: INK, colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
     document.getElementById('png').onclick = () => {
       const a = Object.assign(document.createElement('a'), { download: 'reva-gate-qr.png', href: document.querySelector('#qr canvas').toDataURL('image/png') });
       a.click();
     };
+
+    // ---- Hand-drawn line work. Seeded, so every print of the poster looks the same.
+    let seed = 20141121; // the plans' date
+    const rnd = () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const j = (a) => (rnd() - 0.5) * 2 * a; // jitter ±a mm
+    const svg = document.getElementById('art');
+    svg.style.color = INK;
+    const parts = [];
+    const path = (d, w = 0.55, extra = '') => parts.push(`<path d="${d}" stroke-width="${w}" ${extra}/>`);
+    const f = (n) => n.toFixed(2);
+    // A wobbly stroke between two points: slight bow, small overshoot at both ends, like a quick pen line.
+    function line(x1, y1, x2, y2, { w = 0.55, wob = 0.5, over = 0.8, extra = '' } = {}) {
+      const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+      const ax = x1 - ux * over * rnd() + j(wob * 0.4), ay = y1 - uy * over * rnd() + j(wob * 0.4);
+      const bx = x2 + ux * over * rnd() + j(wob * 0.4), by = y2 + uy * over * rnd() + j(wob * 0.4);
+      const mx = (ax + bx) / 2 - uy * j(wob) , my = (ay + by) / 2 + ux * j(wob);
+      path(`M${f(ax)} ${f(ay)} Q${f(mx)} ${f(my)} ${f(bx)} ${f(by)}`, w, extra);
+    }
+    const poly = (pts, closed = false, o) => { for (let i = 0; i < pts.length - (closed ? 0 : 1); i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; line(a[0], a[1], b[0], b[1], o); } };
+    function circle(cx, cy, r, { w = 0.55, wob = 0.35 } = {}) { // one loop that overshoots its start, like a drawn ring
+      const n = 20, a0 = rnd() * Math.PI * 2, pts = [];
+      for (let i = 0; i <= n + 2; i++) { const a = a0 + (i / n) * Math.PI * 2, rr = r + j(wob); pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
+      path('M' + pts.map((p) => `${f(p[0])} ${f(p[1])}`).join(' L'), w);
+    }
+    const rot = (pts, cx, cy, deg) => { const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+      return pts.map(([x, y]) => [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]); };
+
+    // Frame round the QR: each side drawn twice, slightly off, overshooting the corners (as in a quick sketch).
+    const F = { x: 46, y: 55, w: 118, h: 118 };
+    for (const k of [0, 1]) {
+      const o = k ? 1.6 : 0, s = { w: 0.75, wob: 1.1, over: 5 };
+      line(F.x - o, F.y + o * 0.6, F.x + F.w + o, F.y - o * 0.3, s);
+      line(F.x + F.w + o * 0.4, F.y - o, F.x + F.w - o * 0.5, F.y + F.h + o, s);
+      line(F.x + F.w + o, F.y + F.h - o * 0.4, F.x - o, F.y + F.h + o * 0.5, s);
+      line(F.x - o * 0.3, F.y + F.h + o, F.x + o * 0.6, F.y - o, s);
+    }
+
+    // "Scan me!" arrow: a curve from the note into the frame, with a two-stroke head.
+    path('M24 79 C 22 91, 27 101, 40 106', 0.7);
+    line(40, 106, 34.5, 106.8, { w: 0.7, wob: 0.2, over: 0.3 });
+    line(40, 106, 36.6, 101.6, { w: 0.7, wob: 0.2, over: 0.3 });
+
+    // Pencil (left), drawn along its axis then turned.
+    { const cx = 24, cy = 136, L = 42, W = 6.2, y0 = cy - L / 2;
+      const P = (x, y) => [cx + x, y];
+      const body = rot([P(-W / 2, y0 + 9), P(-W / 2, y0 + L), P(W / 2, y0 + L), P(W / 2, y0 + 9)], cx, cy, 24);
+      poly(body, false);
+      poly(rot([P(-W / 2, y0 + 9), P(0, y0), P(W / 2, y0 + 9)], cx, cy, 24));            // sharpened cone
+      poly(rot([P(-1.1, y0 + 3.1), P(0, y0), P(1.1, y0 + 3.1)], cx, cy, 24), false, { w: 0.9 }); // lead
+      poly(rot([P(-W / 2, y0 + L - 6), P(W / 2, y0 + L - 6)], cx, cy, 24));               // ferrule
+      poly(rot([P(-W / 2, y0 + L - 4), P(W / 2, y0 + L - 4)], cx, cy, 24));
+      poly(rot([P(0, y0 + 10), P(0, y0 + L - 7)], cx, cy, 24), false, { w: 0.4 });         // facet line
+    }
+
+    // Compass / divider (left, below the pencil).
+    { const hx = 22, hy = 168; // kept above the room-code block
+      circle(hx, hy, 2.4);
+      line(hx, hy - 2.4, hx, hy - 7);                       // handle
+      line(hx - 1.6, hy + 1.8, hx - 8, hy + 21);            // legs
+      line(hx + 1.6, hy + 1.8, hx + 7, hy + 21);
+      line(hx - 8, hy + 21, hx - 8.6, hy + 23.5, { w: 0.9 }); // needle
+      line(hx - 4.8, hy + 11, hx + 3.8, hy + 11, { w: 0.4 }); // brace
+      path(`M${hx - 12} ${hy + 25} Q ${hx} ${hy + 29}, ${hx + 12} ${hy + 25}`, 0.45, 'stroke-dasharray="1.2 1.6"'); // arc it scribes
+    }
+
+    // Set square (right, top), with ruler ticks.
+    { const x = 172, y = 62;
+      poly([[x, y], [x, y + 32], [x + 27, y + 32]], true, { w: 0.7 });
+      poly([[x + 5, y + 14], [x + 5, y + 27], [x + 16, y + 27]], true, { w: 0.45 });
+      for (let i = 1; i < 9; i++) line(x + i * 3, y + 32, x + i * 3, y + 32 - (i % 2 ? 1.6 : 2.6), { w: 0.4, wob: 0.1, over: 0 });
+    }
+
+    // Map pin (right, middle): the destination.
+    { const cx = 186, cy = 112, r = 8.5;
+      path(`M${cx} ${cy + 21} C ${cx - 4} ${cy + 13}, ${cx - r} ${cy + 7}, ${cx - r} ${cy} A ${r} ${r} 0 1 1 ${cx + r} ${cy} C ${cx + r} ${cy + 7}, ${cx + 4} ${cy + 13}, ${cx} ${cy + 21}`, 0.75);
+      circle(cx, cy, 3.2, { w: 0.6 });
+      path(`M${cx - 9} ${cy + 24} Q ${cx} ${cy + 21.5}, ${cx + 9} ${cy + 24}`, 0.45);
+    }
+
+    // A small block elevation (right, bottom): the building you're walking to.
+    { const x = 168, y = 150, w = 30, h = 18;
+      poly([[x, y + h], [x, y], [x + w, y], [x + w, y + h]], false, { w: 0.65 });
+      line(x - 3, y + h, x + w + 4, y + h, { w: 0.7 });                 // ground
+      line(x - 1.2, y - 0.2, x + w + 1.2, y - 0.2, { w: 0.5 });         // parapet
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
+        const wx = x + 3 + c * 7, wy = y + 3 + r * 7;
+        if (r === 1 && c === 1) continue;
+        poly([[wx, wy], [wx + 4, wy], [wx + 4, wy + 4], [wx, wy + 4]], true, { w: 0.4, wob: 0.15, over: 0.2 });
+      }
+      poly([[x + 9.5, y + h], [x + 9.5, y + 10.5], [x + 14.5, y + 10.5], [x + 14.5, y + h]], false, { w: 0.5 }); // door
+    }
+
+    // The route: dashes from the gate (bottom right) curving up to the block, ending in an arrow.
+    path('M 196 236 C 192 214, 168 222, 176 196 S 186 176, 183 171', 0.6, 'stroke-dasharray="2.2 2.4"');
+    line(183, 171, 180.6, 175.2, { w: 0.6, wob: 0.15, over: 0.2 });
+    line(183, 171, 186.4, 174.6, { w: 0.6, wob: 0.15, over: 0.2 });
+    // Wordmark pin, just left of "REVA WAYFINDING".
+    { const cx = 132, cy = 262, r = 3.6;
+      path(`M${cx} ${cy + 9} C ${cx - 2} ${cy + 5.5}, ${cx - r} ${cy + 3}, ${cx - r} ${cy} A ${r} ${r} 0 1 1 ${cx + r} ${cy} C ${cx + r} ${cy + 3}, ${cx + 2} ${cy + 5.5}, ${cx} ${cy + 9}`, 0.7);
+      circle(cx, cy, 1.3, { w: 0.55, wob: 0.1 });
+    }
+
+    svg.innerHTML = parts.join('');
   </script>
 </body>
 </html>
