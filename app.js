@@ -3,6 +3,13 @@
 const A = (f) => `assets/${f}`;
 const px = (n) => `${n}px`;
 
+// Two audiences, one app: visitors (default link, opened from the gate QR) get live GPS and no developer bar;
+// "?dev" adds the bar (screen arrows, Location picker) and starts a simulated walk for demos.
+const PARAMS = new URLSearchParams(location.search);
+const DEV = PARAMS.has('dev');
+const FROM_GATE = PARAMS.get('src') === 'gate';
+document.body.classList.toggle('dev', DEV);
+
 /* ---------- shared components ---------- */
 
 const statusBar = (light = false) => {
@@ -13,6 +20,16 @@ const statusBar = (light = false) => {
     <img class="abs" src="${A(`wifi${s}.svg`)}" style="left:316px;top:20.5px;width:16px;height:12px" alt="">
     <img class="abs" src="${A(`batt${s}.svg`)}" style="left:337px;top:20px;width:27px;height:13px" alt="">
   </div><div class="home" aria-hidden="true"></div>`;
+};
+
+// Visitors have no developer status line, so GPS problems are told inside the app, in plain words.
+const gpsNote = () => {
+  if (DEV || live.mode !== 'gps') return '';
+  const msg = live.err === 'denied' ? 'Location is off. Allow location access for this page to see where you are.'
+    : live.err ? 'Can’t find your location right now. The route is still shown.'
+      : !live.fix ? 'Finding your location…'
+        : !onCampus(live.fix) ? 'You’re away from REVA campus, so this is a preview of the route.' : '';
+  return msg ? `<div class="gpsnote" role="status">${msg}</div>` : '';
 };
 
 const listRow = (title, sub, go, attrs = '') => `
@@ -289,8 +306,8 @@ const SCREENS = [
         <span class="t15 semi nowrap">You are here</span><span class="t13 sec nowrap">${w.near.d < 30 ? w.near.name : `${fmtM(w.near.d)} from ${w.near.name}`}</span></div>
       ${osm(8, 318)}${locate(333, 286)}
     </div>
-    <div class="pill t15 semi white-t" style="left:16px;top:62px;padding:8px 14px 8px 12px;background:var(--blue);box-shadow:0 2px 10px rgba(0,0,0,.2)">
-      <img src="${A('qrcode.svg')}" width="20" height="20" alt="">Opened from the Gate QR board</div>
+    ${FROM_GATE || DEV ? `<div class="pill t15 semi white-t" style="left:16px;top:62px;padding:8px 14px 8px 12px;background:var(--blue);box-shadow:0 2px 10px rgba(0,0,0,.2)">
+      <img src="${A('qrcode.svg')}" width="20" height="20" alt="">Opened from the Gate QR board</div>` : ''}
     ${sheet(352, 500)}
     <div class="stack" style="top:376px">
       <div class="col g2 nowrap"><span class="t13 sec">${!w || w.near.d < 30 ? 'You are at' : `You are ${fmtM(w.near.d)} from`}</span><span class="t28 bold">${w ? w.near.name : 'Main gate'}</span>
@@ -498,7 +515,7 @@ fitPhone(); addEventListener('resize', fitPhone);
 function show(i, quiet = false) {
   state.screen = Math.max(0, Math.min(SCREENS.length - 1, i));
   const s = SCREENS[state.screen];
-  phone.innerHTML = `<section class="screen${s.white ? ' white' : ''}${quiet ? ' quiet' : ''}" aria-label="${s.name}">${s.html()}${statusBar(s.light)}</section>`;
+  phone.innerHTML = `<section class="screen${s.white ? ' white' : ''}${quiet ? ' quiet' : ''}" aria-label="${s.name}">${s.html()}${statusBar(s.light)}${gpsNote()}</section>`;
   // Re-insert the one live <video> in the same task, so the redraw doesn't pause the stream.
   phone.querySelector('#camslot')?.appendChild(camVideo);
   if (s.id === 'ar') startCamera(); else stopCamera();
@@ -527,6 +544,7 @@ phone.addEventListener('click', (e) => {
 document.getElementById('prev').onclick = () => show(state.screen - 1);
 document.getElementById('next').onclick = () => show(state.screen + 1);
 document.addEventListener('keydown', (e) => {
+  if (!DEV) return; // screen-by-screen stepping is a demo tool
   if (e.key === 'ArrowRight') show(state.screen + 1);
   if (e.key === 'ArrowLeft') show(state.screen - 1);
 });
@@ -597,13 +615,21 @@ function onCompass(e) {
   onMove();
 }
 
-async function startGps() {
-  if (!navigator.geolocation) { live.status = 'This browser has no GPS access'; return onMove(); }
-  live.status = 'Waiting for GPS…'; onMove();
-  // iOS only grants the compass from a user gesture; the mode picker change is that gesture.
-  try { if (typeof DeviceOrientationEvent?.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch { /* compass denied: fall back to GPS course */ }
+async function enableCompass() {
+  try {
+    if (typeof DeviceOrientationEvent?.requestPermission === 'function' && (await DeviceOrientationEvent.requestPermission()) !== 'granted') return;
+  } catch { return; } // no tap yet (iOS): the first-tap listener asks again
   addEventListener('deviceorientationabsolute', onCompass);
   addEventListener('deviceorientation', onCompass);
+}
+
+async function startGps() {
+  if (!navigator.geolocation) { live.err = 'error'; live.status = 'This browser has no GPS access'; return onMove(); }
+  live.status = 'Waiting for GPS…'; onMove();
+  // iOS grants the compass only from a tap. The dev picker change is one; visitors start without a tap, so ask again
+  // on their first tap. Until then (or if refused) heading comes from the GPS course while walking.
+  enableCompass();
+  addEventListener('pointerdown', enableCompass, { once: true });
   gpsWatch = navigator.geolocation.watchPosition((pos) => {
     const { latitude, longitude, accuracy, heading, speed } = pos.coords;
     const raw = toEN(latitude, longitude);
@@ -619,18 +645,21 @@ async function startGps() {
       ? `Live GPS ±${Math.round(accuracy)} m · smoothed ±${Math.round(live.acc)} m · raw ${Math.round(project(raw).off)} m from route`
       : `GPS ±${Math.round(accuracy)} m · you're ${kmFromCampus(live.fix).toFixed(1)} km from campus, showing the design layout`;
     onMove();
-  }, (err) => { live.status = err.code === 1 ? 'Location permission denied' : `GPS error: ${err.message}`; onMove(); },
+  }, (err) => {
+    live.err = err.code === 1 ? 'denied' : 'error';
+    live.status = err.code === 1 ? 'Location permission denied' : `GPS error: ${err.message}`; onMove();
+  },
   { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }); // maximumAge 0: never reuse a cached, older position
 }
 
 function setMode(mode) {
   clearInterval(simTimer); if (gpsWatch != null) navigator.geolocation.clearWatch(gpsWatch);
   removeEventListener('deviceorientationabsolute', onCompass); removeEventListener('deviceorientation', onCompass);
-  Object.assign(live, { mode, fix: null, heading: null, acc: null, pitch: null, kf: null, t: null, status: mode === 'figma' ? 'No GPS · you’re shown where each Figma frame puts you' : '' });
+  Object.assign(live, { mode, fix: null, heading: null, acc: null, pitch: null, kf: null, t: null, err: null, status: mode === 'figma' ? 'No GPS · you’re shown where each Figma frame puts you' : '' });
   if (mode === 'sim') startSim(); else if (mode === 'gps') startGps(); else onMove();
 }
 document.getElementById('loc').addEventListener('change', (e) => setMode(e.target.value));
 
 go(location.hash.slice(1) || 'gate'); // unknown hash → findIndex -1 → clamped to screen 0
-setMode(new URLSearchParams(location.search).get('loc') || 'sim');
+setMode(PARAMS.get('loc') || (DEV ? 'sim' : 'gps'));
 document.getElementById('loc').value = live.mode;

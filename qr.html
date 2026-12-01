@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate QR poster · REVA Wayfinding</title>
+<style>
+  /* A4 poster for the main gate. Print with Ctrl+P (A4, portrait, margins: none). */
+  :root { --ink: #111318; --sub: #5b5f69; --blue: #007aff; --paper: #fff; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #e9ebef; color: var(--ink); }
+  .sheet { width: 210mm; min-height: 297mm; margin: 16px auto; background: var(--paper); padding: 22mm 18mm 16mm;
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 9mm; box-shadow: 0 4px 24px rgba(0,0,0,.12); }
+  .kicker { font-size: 15pt; font-weight: 600; color: var(--blue); letter-spacing: .04em; text-transform: uppercase; }
+  h1 { font-size: 44pt; line-height: 1.05; text-wrap: balance; }
+  .lead { font-size: 17pt; color: var(--sub); max-width: 150mm; line-height: 1.35; text-wrap: balance; }
+  #qr { padding: 6mm; border: 1.2mm solid var(--ink); border-radius: 6mm; }
+  #qr img, #qr canvas { width: 110mm !important; height: 110mm !important; image-rendering: pixelated; }
+  .url { font: 600 15pt ui-monospace, SFMono-Regular, Consolas, monospace; }
+  ol { text-align: left; font-size: 14pt; line-height: 1.6; color: var(--ink); padding-left: 7mm; max-width: 150mm; }
+  .foot { margin-top: auto; font-size: 10pt; color: var(--sub); }
+  .tools { display: flex; gap: 10px; justify-content: center; margin: 0 auto 24px; }
+  .tools button { font: inherit; font-size: 15px; padding: 10px 16px; border-radius: 10px; border: 0; background: var(--blue); color: #fff; cursor: pointer; }
+  .tools button.plain { background: #fff; color: var(--blue); }
+  @media print { body { background: #fff; } .sheet { margin: 0; box-shadow: none; } .tools { display: none; } @page { size: A4; margin: 0; } }
+</style>
+</head>
+<body>
+  <main class="sheet">
+    <p class="kicker">Main gate · REVA University</p>
+    <h1>Find your way to any room</h1>
+    <p class="lead">Scan with your phone camera for live, step-by-step directions to the School of Architecture in Sir M Visvesvaraya Block.</p>
+    <div id="qr" role="img" aria-label="QR code that opens the wayfinding app"></div>
+    <p class="url" id="url"></p>
+    <ol>
+      <li>Point your camera at the code and open the link.</li>
+      <li>Tap <b>Allow</b> when your phone asks for your location.</li>
+      <li>Type the room code from your invitation, for example <b>307</b>, and follow the blue line.</li>
+    </ol>
+    <p class="foot">Room codes: floor first (B = basement, 0 = ground, 1–4), then the room number.</p>
+  </main>
+  <div class="tools">
+    <button onclick="print()">Print poster</button>
+    <button class="plain" id="png">Download QR as PNG</button>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    // The visitor link: live GPS, no developer bar; src=gate shows "Opened from the Gate QR board".
+    const TARGET = new URL('./?src=gate#gate', location.href).href;
+    document.getElementById('url').textContent = TARGET.replace(/^https?:\/\//, '').replace(/\?.*$/, '');
+    new QRCode(document.getElementById('qr'), { text: TARGET, width: 1024, height: 1024, correctLevel: QRCode.CorrectLevel.H });
+    document.getElementById('png').onclick = () => {
+      const a = Object.assign(document.createElement('a'), { download: 'reva-gate-qr.png', href: document.querySelector('#qr canvas').toDataURL('image/png') });
+      a.click();
+    };
+  </script>
+</body>
+</html>
