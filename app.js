@@ -79,14 +79,14 @@ const campusMap = ({ left, top, s, base, route, pin, extra = '' }) => {
   // x, y in on-screen (already flipped) campus px.
   const at = (text, { x, y }, size, style = '') =>
     `<p class="maplabel" style="left:${px(x * s)};top:${px(y * s)};font-size:${px(size * s)};${style}">${text}</p>`;
-  const smv = llToMap(SMV_LL), gate = llToMap(GATE_LL);
+  const smv = llToMap(SMV_LL), gate = llToMap(GATE_LL), door = llToMap(ENTRANCE_LL);
   return `<div class="campus" style="left:${px(left)};top:${px(top)};width:${px(MAP_W * s)};height:${px(401 * s)}" aria-hidden="true">
     <img class="flip" src="${A(base)}" alt="">
     ${CAMPUS_LABELS.map(([t, x, y]) => at(t, { x: MAP_W - x, y }, 10)).join('')}
     ${route ? routeSvg() : ''}
     ${at('Sir M Visvesvaraya Block', { x: smv.x, y: smv.y + 4 }, 11, 'color:var(--blue)')}
     ${at('Main gate', { x: gate.x, y: gate.y + 8 }, 11, 'color:#000')}
-    ${route ? destPin((smv.x - 16) * s, (smv.y - 30) * s, 32 * s, 2.5 * s, pin) : ''}
+    ${route ? destPin((door.x - 16) * s, (door.y - 30) * s, 32 * s, 2.5 * s, pin) : ''}
     ${extra}
   </div>`;
 };
@@ -148,11 +148,12 @@ const ROUTE_LL = [
   [13.1172358, 77.6348528], // corner: turn south (node 3669882343)
   [13.1168103, 77.6348499], // service road beside Main Block (way 362726442)
   [13.1160594, 77.6348799],
-  [13.1156500, 77.6349100], // beside the block's east face; entrance assumed here
+  [13.1154900, 77.6349100], // School of Architecture entrance on the east face, as marked by the user on site (≈18 m south of the block's middle)
 ];
 const ROUTE_EN = ROUTE_LL.map(([lat, lon]) => toEN(lat, lon));
 const GATE_LL = [13.1172538, 77.6344386];
-const SMV_LL = [13.11565, 77.63467]; // centre of OSM relation 19873116's outline
+const SMV_LL = [13.11565, 77.63467]; // centre of OSM relation 19873116's outline (name label only)
+const ENTRANCE_LL = ROUTE_LL.at(-1); // destination pin = where the route ends, at the entrance
 const CUM = ROUTE_EN.reduce((acc, p, i) => (i ? [...acc, acc[i - 1] + Math.hypot(p.e - ROUTE_EN[i - 1].e, p.n - ROUTE_EN[i - 1].n)] : [0]), []);
 const ROUTE_M = CUM[CUM.length - 1];
 const bearing = (p, q) => (Math.atan2(q.e - p.e, q.n - p.n) * 180 / Math.PI + 360) % 360;
