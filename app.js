@@ -211,9 +211,35 @@ const live = { mode: 'sim', fix: null, heading: null, acc: null, status: '' };
 const DESIGN_AT = { route: 130, ar: 130 };
 
 // Everything a screen needs to draw the user: the live fix when there is one on campus, else the design spot.
+/* GPS clean-up: drop weak readings, smooth the rest, show the user on the route when they are close to it. */
+const GPS_MAX_ACC = 25; // m: readings worse than this are ignored once a better one exists
+const SNAP_M = 15;      // m: within this distance of the route, draw the user on the route
+// m²/s: how much the position may change per second. Tuned on simulated walks (±12 m GPS noise): 36 gave the
+// lowest error; 2.25 (a slow walker) made the dot trail ~7 m behind, and no smoothing left 13–14 m jumps.
+const WALK_VAR = 36;
+// One-variable Kalman filter per axis: blend the new reading with the last estimate by their accuracies.
+function smoothFix(prev, z, acc, dt) {
+  if (!prev) return { e: z.e, n: z.n, var: acc * acc };
+  const p = prev.var + WALK_VAR * dt, k = p / (p + acc * acc);
+  return { e: prev.e + k * (z.e - prev.e), n: prev.n + k * (z.n - prev.n), var: (1 - k) * p };
+}
+const snapToRoute = (fix) => { const pr = project(fix); return pr.off <= SNAP_M ? pointAt(pr.along) : fix; };
+
+// Self-check: a 30 m jump from a ±25 m reading moves a settled (±5 m) estimate only a little; repeats tighten it;
+// a point 10 m beside the route is drawn on it, one 40 m away is left where it is.
+{
+  const settled = { e: 0, n: 0, var: 25 };
+  console.assert(smoothFix(settled, { e: 30, n: 0 }, 25, 1).e < 5, 'GPS smoothing lets a weak reading jump the dot');
+  console.assert(smoothFix(settled, { e: 0, n: 0 }, 5, 1).var < 25, 'GPS smoothing does not gain confidence from repeats');
+  const p = pointAt(150), q = pointAt(152), len = Math.hypot(q.e - p.e, q.n - p.n);
+  const side = (m) => ({ e: p.e - (q.n - p.n) / len * m, n: p.n + (q.e - p.e) / len * m }); // m metres to the left of the route
+  console.assert(project(snapToRoute(side(10))).off < 0.01, 'a reading 10 m from the route is not snapped onto it');
+  console.assert(project(snapToRoute(side(40))).off > 39, 'a reading 40 m from the route was wrongly snapped');
+}
+
 function where() {
   const gps = live.mode !== 'figma' && live.fix && onCampus(live.fix);
-  const fix = gps ? live.fix : pointAt(DESIGN_AT[SCREENS[state.screen].id] ?? CUM[1]); // default: at the gate (route vertex 1)
+  const fix = gps ? snapToRoute(live.fix) : pointAt(DESIGN_AT[SCREENS[state.screen].id] ?? CUM[1]); // default: at the gate (route vertex 1)
   const pr = project(fix);
   const near = LANDMARKS.map((l) => ({ ...l, d: Math.hypot(l.e - fix.e, l.n - fix.n) })).sort((a, b) => a.d - b.d)[0];
   const step = pr.along < CUM[1] + 10 ? 1 : pr.along < ROUTE_M - 25 ? 2 : 3; // step 1 until 10 m past the gate
@@ -579,19 +605,27 @@ async function startGps() {
   addEventListener('deviceorientation', onCompass);
   gpsWatch = navigator.geolocation.watchPosition((pos) => {
     const { latitude, longitude, accuracy, heading, speed } = pos.coords;
-    live.fix = toEN(latitude, longitude); live.acc = accuracy;
+    const raw = toEN(latitude, longitude);
+    if (accuracy > GPS_MAX_ACC && live.fix) { // a weak reading after a good one: keep the last position
+      live.status = `Weak GPS reading (±${Math.round(accuracy)} m) ignored · showing last position`;
+      return onMove();
+    }
+    live.kf = smoothFix(live.kf, raw, accuracy, live.t == null ? 0 : (pos.timestamp - live.t) / 1000);
+    live.t = pos.timestamp;
+    live.fix = { e: live.kf.e, n: live.kf.n }; live.acc = Math.sqrt(live.kf.var);
     if (heading != null && !Number.isNaN(heading) && speed > 0.5) live.heading = heading; // course over ground while walking
-    live.status = onCampus(live.fix) ? `Live GPS ±${Math.round(accuracy)} m`
+    live.status = onCampus(live.fix)
+      ? `Live GPS ±${Math.round(accuracy)} m · smoothed ±${Math.round(live.acc)} m · raw ${Math.round(project(raw).off)} m from route`
       : `GPS ±${Math.round(accuracy)} m · you're ${kmFromCampus(live.fix).toFixed(1)} km from campus, showing the design layout`;
     onMove();
   }, (err) => { live.status = err.code === 1 ? 'Location permission denied' : `GPS error: ${err.message}`; onMove(); },
-  { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+  { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 }); // maximumAge 0: never reuse a cached, older position
 }
 
 function setMode(mode) {
   clearInterval(simTimer); if (gpsWatch != null) navigator.geolocation.clearWatch(gpsWatch);
   removeEventListener('deviceorientationabsolute', onCompass); removeEventListener('deviceorientation', onCompass);
-  Object.assign(live, { mode, fix: null, heading: null, acc: null, pitch: null, status: mode === 'figma' ? 'No GPS · you’re shown where each Figma frame puts you' : '' });
+  Object.assign(live, { mode, fix: null, heading: null, acc: null, pitch: null, kf: null, t: null, status: mode === 'figma' ? 'No GPS · you’re shown where each Figma frame puts you' : '' });
   if (mode === 'sim') startSim(); else if (mode === 'gps') startGps(); else onMove();
 }
 document.getElementById('loc').addEventListener('change', (e) => setMode(e.target.value));
