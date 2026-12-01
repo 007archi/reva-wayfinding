@@ -10,6 +10,15 @@ const DEV = PARAMS.has('dev');
 const FROM_GATE = PARAMS.get('src') === 'gate';
 document.body.classList.toggle('dev', DEV);
 
+// Visitor consent, remembered on this phone only (localStorage, never sent anywhere).
+// location / camera: true = the visitor tapped Allow, false = declined or blocked; done = permission screen finished.
+const CONSENT_KEY = 'reva-consent-v1';
+const consent = (() => { try { return JSON.parse(localStorage.getItem(CONSENT_KEY)) || {}; } catch { return {}; } })();
+const saveConsent = () => {
+  try { localStorage.setItem(CONSENT_KEY, JSON.stringify({ ...consent, at: new Date().toISOString().slice(0, 10) })); }
+  catch { /* private browsing: the visitor is simply asked again next time */ }
+};
+
 /* ---------- shared components ---------- */
 
 const statusBar = (light = false) => {
@@ -24,12 +33,43 @@ const statusBar = (light = false) => {
 
 // Visitors have no developer status line, so GPS problems are told inside the app, in plain words.
 const gpsNote = () => {
-  if (DEV || live.mode !== 'gps') return '';
+  if (DEV || state.onboarding) return '';
+  if (live.mode === 'figma') return '<button class="gpsnote" data-consent="open">Location is off, so this is a preview. Tap to turn it on.</button>';
+  if (live.mode !== 'gps') return '';
   const msg = live.err === 'denied' ? 'Location is off. Allow location access for this page to see where you are.'
     : live.err ? 'Can’t find your location right now. The route is still shown.'
       : !live.fix ? 'Finding your location…'
         : !onCampus(live.fix) ? 'You’re away from REVA campus, so this is a preview of the route.' : '';
   return msg ? `<div class="gpsnote" role="status">${msg}</div>` : '';
+};
+
+// First-open permission screen (visitors only). Nothing is requested until the visitor taps Allow on a row;
+// that tap is also what lets iPhones grant the compass.
+const consentScreen = () => {
+  if (!state.onboarding) return '';
+  const locState = consent.location !== true ? null
+    : live.err === 'denied' ? ['blocked', 'Blocked · allow location for this site in your browser settings']
+      : live.fix ? ['ok', 'Allowed'] : ['wait', 'Asking your phone…'];
+  const camState = consent.camera === true ? ['ok', 'Allowed']
+    : consent.camera === false ? ['blocked', 'Blocked · allow the camera for this site in your browser settings'] : null;
+  const row = (key, icon, title, why, st) => `
+    <div class="row card consent-row">
+      <span class="tile tint"><img src="${A(icon)}" width="20" height="20" alt=""></span>
+      <span class="text"><span class="t17 semi">${title}</span><span class="t13 sec">${why}</span>
+        ${st ? `<span class="t13 semi st-${st[0]}">${st[1]}</span>` : ''}</span>
+      ${st ? '' : `<button class="allow" data-consent="${key}">Allow</button>`}
+    </div>`;
+  return `<div class="consent" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+    <span class="t13 semi blue">REVA WAYFINDING</span>
+    <h1 class="t28 bold" id="consent-title">Before we start</h1>
+    <p class="t15 sec">Two permissions make the live directions work. You can change them any time in your browser settings.</p>
+    ${row('location', 'location.svg', 'Location', 'Shows where you are on the campus map and guides you turn by turn. Used only while this page is open.', locState)}
+    ${row('camera', 'viewfinder.svg', 'Camera', 'Only for the AR view, to show arrows over what you see. Nothing is recorded or uploaded.', camState)}
+    <p class="t13 sec">Your location and camera image stay on your phone. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy policy</a></p>
+    <div class="consent-actions">
+      <button class="btn filled" data-consent="continue">${consent.location === true ? 'Continue' : 'Continue without location'}</button>
+    </div>
+  </div>`;
 };
 
 const listRow = (title, sub, go, attrs = '') => `
@@ -382,7 +422,8 @@ const SCREENS = [
         onerror="window.noArPhoto = true; this.parentElement.replaceChildren()">
       <div class="blur" style="left:210px;top:276px;width:48px;height:54px;border-radius:20px"></div>
       <div class="blur" style="left:120px;top:286px;width:40px;height:46px;border-radius:16px"></div>`}</div>
-    ${CAM_NOTE[cam.state] ? `<div class="abs camnote">${CAM_NOTE[cam.state]}</div>` : ''}`}
+    ${cam.state === 'ask' ? '<button class="abs camnote" data-consent="camera-ar">Turn on camera for AR</button>'
+      : CAM_NOTE[cam.state] ? `<div class="abs camnote">${CAM_NOTE[cam.state]}</div>` : ''}`}
     ${[[174, 518, 44, '-9.09% -13.64% -18.18%'], [177.76, 461, 34, '-11.76% -17.65% -23.53%'], [180.34, 418.5, 27, '-14.81% -22.22% -29.63%'],
        [182.64, 386.5, 21, '-19.05% -28.57% -38.1%'], [184.62, 363, 16, '-25% -37.5% -50%'], [186.26, 347, 12, '-33.33% -50% -66.67%']]
       // trail bends from your feet (nearest dot, centred) toward the bubble (farthest dot)
@@ -475,7 +516,8 @@ const SCREENS = [
 /* ---------- search screen behaviour ---------- */
 
 // dest: the room being guided to (default 307, Class Room 1 on the third floor)
-const state = { screen: 0, query: '307', dest: '307', avoidStairs: true };
+// onboarding: the permission screen shows on a visitor's first open (never in ?dev)
+const state = { screen: 0, query: '307', dest: '307', avoidStairs: true, onboarding: !DEV && !consent.done };
 const HOW_CODES = 'Room code = floor, then room number: B = basement, 0 = ground, 1–4 = upper floors. 307 is the third floor, room 7.';
 const MAX_RESULTS = 5;
 
@@ -515,7 +557,7 @@ fitPhone(); addEventListener('resize', fitPhone);
 function show(i, quiet = false) {
   state.screen = Math.max(0, Math.min(SCREENS.length - 1, i));
   const s = SCREENS[state.screen];
-  phone.innerHTML = `<section class="screen${s.white ? ' white' : ''}${quiet ? ' quiet' : ''}" aria-label="${s.name}">${s.html()}${statusBar(s.light)}${gpsNote()}</section>`;
+  phone.innerHTML = `<section class="screen${s.white ? ' white' : ''}${quiet ? ' quiet' : ''}" aria-label="${s.name}">${s.html()}${statusBar(s.light)}${gpsNote()}${consentScreen()}</section>`;
   // Re-insert the one live <video> in the same task, so the redraw doesn't pause the stream.
   phone.querySelector('#camslot')?.appendChild(camVideo);
   if (s.id === 'ar') startCamera(); else stopCamera();
@@ -532,6 +574,16 @@ phone.addEventListener('click', (e) => {
   const key = e.target.closest('[data-key]');
   if (key) return typeKey(key.dataset.key);
   if (e.target.closest('[data-toggle="stairs"]')) { state.avoidStairs = !state.avoidStairs; return show(state.screen, true); }
+  const ask = e.target.closest('[data-consent]'); // permission screen, preview note, AR camera button
+  if (ask) {
+    const k = ask.dataset.consent;
+    if (k === 'location') { consent.location = true; saveConsent(); setMode('gps'); } // the browser asks now
+    else if (k === 'camera') return askCamera();
+    else if (k === 'continue') { state.onboarding = false; consent.done = true; saveConsent(); }
+    else if (k === 'open') state.onboarding = true;
+    else if (k === 'camera-ar') { consent.camera = true; saveConsent(); cam.state = 'off'; return startCamera(); }
+    return show(state.screen, true);
+  }
   const picked = e.target.closest('[data-room]'); // a search result: guide to this room (then data-go opens its place card)
   if (picked) { state.dest = picked.dataset.room; state.query = picked.dataset.room; }
   const floorRow = e.target.closest('[data-floor]'); // a floor on the block screen: search that floor's rooms
@@ -558,8 +610,20 @@ const camVideo = Object.assign(document.createElement('video'), { muted: true, p
 camVideo.setAttribute('playsinline', ''); // iOS Safari needs the attribute, not just the property
 camVideo.className = 'camfeed';
 
+// Permission screen: ask for the camera once, then switch it straight off. AR turns it on again later.
+async function askCamera() {
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    s.getTracks().forEach((t) => t.stop());
+    consent.camera = true;
+  } catch { consent.camera = false; } // refused, or no camera / no API
+  saveConsent();
+  show(state.screen, true);
+}
+
 async function startCamera() {
   if (cam.state !== 'off') return; // already live/starting, or failed once this session (reload to retry)
+  if (!DEV && consent.camera !== true) { cam.state = 'ask'; return show(state.screen, true); } // visitor hasn't allowed it: offer a button
   if (!navigator.mediaDevices?.getUserMedia) { cam.state = 'unavailable'; return show(state.screen, true); }
   cam.state = 'starting';
   try {
@@ -661,5 +725,6 @@ function setMode(mode) {
 document.getElementById('loc').addEventListener('change', (e) => setMode(e.target.value));
 
 go(location.hash.slice(1) || 'gate'); // unknown hash → findIndex -1 → clamped to screen 0
-setMode(PARAMS.get('loc') || (DEV ? 'sim' : 'gps'));
+// Visitors: GPS starts only if they allowed it before; otherwise a preview until they tap Allow.
+setMode(PARAMS.get('loc') || (DEV ? 'sim' : consent.location === true ? 'gps' : 'figma'));
 document.getElementById('loc').value = live.mode;

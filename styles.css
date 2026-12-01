@@ -132,6 +132,19 @@ body:not(.dev) .chrome, body:not(.dev) .locbar, body:not(.dev) .hint { display: 
 .gpsnote { position: absolute; left: 50%; top: 106px; transform: translateX(-50%); width: max-content; max-width: 330px; z-index: 11;
   padding: 8px 14px; border-radius: 14px; background: rgba(0,0,0,.72); color: #fff; font-size: 14px; font-weight: 500; text-align: center; }
 
+button.gpsnote, button.camnote { border: 0; font-family: inherit; cursor: pointer; }
+
+/* First-open permission screen (visitors) */
+.consent { position: absolute; inset: 0; z-index: 30; background: var(--bg); padding: 72px 16px 40px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.consent .row { width: 100%; padding: 14px 16px; align-items: flex-start; }
+.consent .tile.tint { background: rgba(0,122,255,.12); }
+.consent .text { gap: 3px; }
+.consent a { color: var(--blue); font-weight: 600; }
+.allow { flex-shrink: 0; align-self: center; border: 0; border-radius: 100px; padding: 7px 16px; background: rgba(0,122,255,.12);
+  color: var(--blue); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.st-ok { color: var(--green-ink); } .st-wait { color: var(--blue); } .st-blocked { color: #c4281c; }
+.consent-actions { margin-top: auto; }
+
 /* iOS switch: "on" uses the Figma asset, "off" is drawn here */
 .switch { position: relative; width: 51px; height: 31px; flex-shrink: 0; border: 0; padding: 0; border-radius: 16px; background: #e9e9eb; cursor: pointer; }
 .switch .knob { position: absolute; left: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.16); }
